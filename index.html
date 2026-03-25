@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathBlocks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-sky-100 min-h-screen overflow-x-hidden">
+
+<!-- ── CONTROLES GLOBALES FIJOS (idioma + voz) ─────────────────── -->
+<div class="global-controls">
+  <button class="lang-btn active" data-lang="es-MX" onclick="setLanguage('es-MX', this)">🇲🇽</button>
+  <button class="lang-btn" data-lang="en-US" onclick="setLanguage('en-US', this)">🇺🇸</button>
+  <button id="btn-voice" class="voice-btn" onclick="toggleVoice()" title="Activar/desactivar voz">🔊</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 1: BIENVENIDA
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-container flex flex-col items-center justify-center min-h-screen p-6">
+    <div class="logo-area mb-8 text-center">
+      <div class="numberblocks-logo flex items-center justify-center gap-2 mb-4">
+        <div class="nb-block nb-1 animate-bounce-slow">1</div>
+        <div class="nb-block nb-2 animate-bounce-slow" style="animation-delay:.1s">2</div>
+        <div class="nb-block nb-3 animate-bounce-slow" style="animation-delay:.2s">3</div>
+        <div class="nb-block nb-4 animate-bounce-slow" style="animation-delay:.3s">4</div>
+        <div class="nb-block nb-5 animate-bounce-slow" style="animation-delay:.4s">5</div>
+      </div>
+      <h1 class="title-font text-6xl text-purple-600 drop-shadow-lg" style="text-shadow: 0 4px 0 #7c3aed40, 0 8px 24px rgba(124,58,237,0.2);">MathBlocks</h1>
+      <p class="title-font text-xl text-purple-400 mt-2" data-i18n="welcome.subtitle"></p>
+    </div>
+    <div class="welcome-card bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md">
+      <p class="title-font text-2xl text-center text-gray-700 mb-6" data-i18n="welcome.title"></p>
+      <input type="text" id="input-name" class="w-full px-5 py-5 text-2xl rounded-2xl border-4 border-purple-300 focus:border-purple-500 outline-none text-center title-font text-gray-700 bg-purple-50" maxlength="20" data-i18n-placeholder="welcome.placeholder" style="transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;" />
+      <button class="mt-6 w-full py-5 text-2xl title-font text-white rounded-2xl btn-primary shadow-lg" onclick="startApp()" data-i18n="welcome.start"></button>
+    </div>
+    <div class="floating-blocks" aria-hidden="true">
+      <div class="float-block fb1">+</div><div class="float-block fb2">−</div>
+      <div class="float-block fb3">×</div><div class="float-block fb4">÷</div>
+      <div class="float-block fb5">?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 2: MENÚ PRINCIPAL
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-menu" class="screen menu-screen">
+  <header class="menu-header flex items-center justify-between px-5 py-3 bg-white shadow-md">
+    <div class="flex items-center gap-3">
+      <div class="nb-block nb-avatar text-white text-xl" id="avatar-block">G</div>
+      <div>
+        <p id="menu-greeting" class="title-font text-base text-gray-800">¡Hola, Campeón!</p>
+        <p class="text-xs text-gray-500 font-semibold" data-i18n="menu.ready"></p>
+      </div>
+    </div>
+    <button onclick="showProgress()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-yellow-100 text-yellow-700 font-bold hover:bg-yellow-200 transition text-sm">
+      <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+      <span data-i18n="menu.progress"></span>
+    </button>
+  </header>
+
+  <main class="menu-main">
+    <!-- ── Columna izquierda: Operaciones ── -->
+    <section class="menu-col">
+      <p class="title-font text-base text-gray-600 mb-2 text-center" data-i18n="menu.chooseOp"></p>
+      <div class="menu-ops-grid">
+        <button class="op-btn op-suma" onclick="startOperation('suma')">
+          <div class="op-icon">➕</div>
+          <div class="title-font text-lg mt-1" data-i18n="operations.suma.name"></div>
+          <div class="op-stats" id="stats-suma">0 aciertos</div>
+        </button>
+        <button class="op-btn op-resta" onclick="startOperation('resta')">
+          <div class="op-icon">➖</div>
+          <div class="title-font text-lg mt-1" data-i18n="operations.resta.name"></div>
+          <div class="op-stats" id="stats-resta">0 aciertos</div>
+        </button>
+        <button class="op-btn op-multi" onclick="startOperation('multiplicacion')">
+          <div class="op-icon">✖️</div>
+          <div class="title-font text-lg mt-1" data-i18n="operations.multiplicacion.name"></div>
+          <div class="op-stats" id="stats-multi">0 aciertos</div>
+        </button>
+        <button class="op-btn op-divi" onclick="startOperation('division')">
+          <div class="op-icon">➗</div>
+          <div class="title-font text-lg mt-1" data-i18n="operations.division.name"></div>
+          <div class="op-stats" id="stats-divi">0 aciertos</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Divisor ── -->
+    <div class="menu-divider"></div>
+
+    <!-- ── Columna derecha: Modos de juego ── -->
+    <section class="menu-col">
+      <p class="title-font text-base text-gray-600 mb-2 text-center" data-i18n="menu.gameModes"></p>
+      <div class="menu-modes-grid">
+        <button class="mode-btn mode-challenge" onclick="startChallenge()">
+          <span class="mode-icon">🎯</span>
+          <span class="title-font text-xs mt-1 block" data-i18n="challenge.title"></span>
+        </button>
+        <button class="mode-btn mode-words" onclick="startWordProblems()">
+          <span class="mode-icon">📝</span>
+          <span class="title-font text-xs mt-1 block" data-i18n="wordProblems.title"></span>
+        </button>
+        <button class="mode-btn mode-timer" onclick="startTimedMode()">
+          <span class="mode-icon">⏱️</span>
+          <span class="title-font text-xs mt-1 block" data-i18n="timer.title"></span>
+        </button>
+        <button class="mode-btn mode-chain" onclick="startChainMode()">
+          <span class="mode-icon">🔗</span>
+          <span class="title-font text-xs mt-1 block" data-i18n="chain.title"></span>
+        </button>
+        <button class="mode-btn mode-find" onclick="startFindError()">
+          <span class="mode-icon">🔍</span>
+          <span class="title-font text-xs mt-1 block" data-i18n="findError.title"></span>
+        </button>
+        <button class="mode-btn mode-complete" onclick="startCompleteOp('suma')">
+          <span class="mode-icon">❓</span>
+          <span class="title-font text-xs mt-1 block" data-i18n="completeOp.title"></span>
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 3: INTRODUCCIÓN
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-intro" class="screen">
+  <div class="flex flex-col items-center justify-center min-h-screen p-6">
+    <div class="intro-card bg-white rounded-3xl shadow-2xl p-8 max-w-lg w-full text-center">
+      <div id="intro-emoji" class="text-6xl mb-4">➕</div>
+      <h2 id="intro-title" class="title-font text-3xl text-gray-800 mb-4"></h2>
+      <div id="intro-animation" class="intro-anim-area my-6"></div>
+      <p id="intro-text" class="text-lg text-gray-600 mb-6 font-semibold leading-relaxed"></p>
+      <div class="flex gap-3">
+        <button onclick="goToMenu()" class="flex-1 py-3 rounded-2xl border-4 border-gray-300 text-gray-600 title-font text-lg hover:bg-gray-100 transition" data-i18n="common.back"></button>
+        <button onclick="startExercise()" class="flex-1 py-3 rounded-2xl btn-primary text-white title-font text-xl shadow-lg" data-i18n="common.start"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 4: EJERCICIO
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-exercise" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold hover:opacity-80 transition">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+      <span data-i18n="common.menu"></span>
+    </button>
+    <div class="text-center">
+      <div id="op-label" class="title-font text-white text-lg">Suma</div>
+      <div class="flex items-center gap-3 mt-1">
+        <div class="score-badge">✅ <span id="score-correct">0</span></div>
+        <div class="score-badge error">❌ <span id="score-errors">0</span></div>
+      </div>
+    </div>
+    <div id="streak-display" class="streak-badge hidden">🔥 <span id="streak-count">0</span></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <!-- Problema -->
+    <div class="problem-display bg-white rounded-3xl shadow-lg p-6 mb-4 text-center">
+      <div id="problem-text" class="title-font text-5xl text-gray-800"></div>
+      <div id="hint-text" class="mt-2 text-sm font-semibold text-gray-400"></div>
+    </div>
+    <!-- Selector de visualización -->
+    <div class="vis-toggle mb-4 flex gap-2 justify-center flex-wrap">
+      <button class="vis-btn active" data-vis="blocks" onclick="setVisualization('blocks',this)">🟦 <span data-i18n="exercise.check"></span></button>
+      <button class="vis-btn" data-vis="decomp" onclick="setVisualization('decomp',this)">🧩 Descomposición</button>
+      <button class="vis-btn" data-vis="numbers" onclick="setVisualization('numbers',this)">🔢 Solo Números</button>
+    </div>
+    <!-- Área visual -->
+    <div id="visual-area" class="visual-area bg-white rounded-3xl shadow-lg p-4 mb-4 min-h-32"></div>
+    <!-- Respuesta -->
+    <div class="answer-area flex flex-col items-center gap-4">
+      <div class="flex items-center gap-2">
+        <input type="number" id="answer-input" class="answer-input" onkeydown="handleKeyDown(event)" min="0" data-i18n-placeholder="exercise.placeholder" />
+        <button onclick="voiceRepeat()" class="repeat-btn" title="Repetir pregunta">🔁</button>
+      </div>
+      <div class="flex gap-3 w-full max-w-sm">
+        <button onclick="checkAnswer()" class="flex-1 py-4 rounded-2xl btn-primary text-white title-font text-xl shadow-lg" data-i18n="exercise.check"></button>
+        <button id="btn-next" onclick="nextQuestion()" class="py-4 px-5 rounded-2xl bg-gray-200 text-gray-600 title-font text-lg hover:bg-gray-300 transition shadow hidden" data-i18n="exercise.next"></button>
+      </div>
+      <div id="feedback-box" class="feedback-box hidden w-full max-w-sm text-center rounded-2xl p-4">
+        <div id="feedback-emoji" class="text-4xl mb-1">🎉</div>
+        <div id="feedback-text" class="title-font text-xl"></div>
+        <div id="feedback-hint" class="text-sm mt-1 font-semibold"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 5: MODO DESAFÍO
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-challenge" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold hover:opacity-80 transition">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="text-center">
+      <div class="title-font text-white text-lg" data-i18n="challenge.title"></div>
+      <div class="flex items-center gap-3 mt-1">
+        <div class="score-badge">🔥 <span id="ch-streak">0</span></div>
+        <div class="score-badge error">❌ <span id="ch-errors">0</span>/6</div>
+      </div>
+    </div>
+    <div class="score-badge bg-yellow-400 text-yellow-900">⭐ <span id="ch-score">0</span></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <div class="hangman-area bg-white rounded-3xl shadow-lg p-6 mb-4">
+      <div class="flex items-center gap-6">
+        <div class="hangman-figure-wrapper flex-shrink-0">
+          <canvas id="hangman-canvas" width="160" height="200" class="hangman-canvas"></canvas>
+        </div>
+        <div class="flex-1">
+          <div class="challenge-problem title-font text-4xl text-gray-800 mb-2" id="ch-problem"></div>
+          <div class="mt-3 text-gray-600 text-sm" data-i18n="challenge.livesLeft"></div>
+          <div class="flex gap-1 mt-1"><span id="ch-lives-display" class="flex gap-1"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="answer-area flex flex-col items-center gap-4">
+      <input type="number" id="ch-answer-input" class="answer-input" onkeydown="handleChallengeKey(event)" min="0" />
+      <div class="flex gap-3 w-full max-w-sm">
+        <button onclick="checkChallengeAnswer()" class="flex-1 py-4 rounded-2xl btn-challenge text-white title-font text-xl shadow-lg">¡Responder! 🎯</button>
+        <button id="ch-btn-next" onclick="nextChallengeQuestion()" class="py-4 px-5 rounded-2xl bg-gray-200 text-gray-600 title-font text-lg hover:bg-gray-300 transition shadow hidden" data-i18n="exercise.next"></button>
+      </div>
+      <div id="ch-feedback" class="feedback-box hidden w-full max-w-sm text-center rounded-2xl p-4">
+        <div id="ch-feedback-emoji" class="text-4xl mb-1"></div>
+        <div id="ch-feedback-text" class="title-font text-xl"></div>
+      </div>
+    </div>
+  </main>
+  <!-- Modal game over -->
+  <div id="game-over-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div id="go-emoji" class="text-6xl mb-3">😔</div>
+      <h2 id="go-title" class="title-font text-3xl mb-2"></h2>
+      <p id="go-text" class="text-gray-600 mb-2 font-semibold"></p>
+      <p class="text-gray-500 mb-6" data-i18n="challenge.bestStreak"> <span id="go-streak" class="text-purple-600 font-bold">0</span></p>
+      <div class="flex gap-3">
+        <button onclick="goToMenu()" class="flex-1 py-3 rounded-2xl border-4 border-gray-300 text-gray-700 title-font text-lg" data-i18n="common.backToMenu"></button>
+        <button onclick="restartChallenge()" class="flex-1 py-3 rounded-2xl btn-primary text-white title-font text-lg shadow-lg" data-i18n="common.playAgain"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 6: PROBLEMAS CON ENUNCIADO
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-word-problems" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="title-font text-white text-lg" data-i18n="wordProblems.title"></div>
+    <div></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <!-- Enunciado -->
+    <div class="wp-problem-card bg-white rounded-3xl shadow-lg p-6 mb-4">
+      <p id="wp-problem-text" class="text-xl text-gray-800 font-semibold leading-relaxed text-center"></p>
+      <button onclick="wpListenAgain()" class="mt-3 mx-auto flex items-center gap-2 text-blue-500 font-bold text-sm hover:text-blue-700 transition">
+        <span data-i18n="wordProblems.listen"></span>
+      </button>
+    </div>
+    <!-- Selector de modo -->
+    <div class="flex gap-3 justify-center mb-4">
+      <button id="wp-mode-result" class="wp-mode-btn" onclick="setWpMode('result',this)" data-i18n="wordProblems.resultOnly"></button>
+      <button id="wp-mode-full" class="wp-mode-btn active" onclick="setWpMode('full',this)" data-i18n="wordProblems.fullOperation"></button>
+    </div>
+    <!-- Modo simple -->
+    <div id="wp-simple-area" class="hidden flex flex-col items-center gap-4">
+      <input type="number" id="wp-answer-input" class="answer-input" onkeydown="wpHandleKey(event)" min="0" />
+    </div>
+    <!-- Modo completo -->
+    <div id="wp-full-op-area">
+      <div class="full-op-inputs">
+        <div class="full-op-field">
+          <label class="full-op-label" data-i18n="wordProblems.firstNum"></label>
+          <input type="number" id="wp-input-a" class="answer-input small" min="0" />
+        </div>
+        <div class="full-op-field">
+          <label class="full-op-label" data-i18n="wordProblems.operator"></label>
+          <select id="wp-select-op" class="op-select">
+            <option value="">?</option>
+            <option value="suma">+</option>
+            <option value="resta">−</option>
+            <option value="multiplicacion">×</option>
+            <option value="division">÷</option>
+          </select>
+        </div>
+        <div class="full-op-field">
+          <label class="full-op-label" data-i18n="wordProblems.secondNum"></label>
+          <input type="number" id="wp-input-b" class="answer-input small" min="0" />
+        </div>
+        <span class="full-op-eq">=</span>
+        <div class="full-op-field">
+          <label class="full-op-label" data-i18n="wordProblems.result"></label>
+          <input type="number" id="wp-input-result" class="answer-input small" min="0" />
+        </div>
+      </div>
+    </div>
+    <!-- Botones y feedback -->
+    <div class="flex flex-col items-center gap-3 mt-4">
+      <div class="flex gap-3 w-full max-w-sm">
+        <button onclick="checkWordProblem()" class="flex-1 py-4 rounded-2xl btn-primary text-white title-font text-xl shadow-lg" data-i18n="exercise.check"></button>
+        <button id="wp-btn-next" onclick="nextWordProblem()" class="py-4 px-5 rounded-2xl bg-gray-200 text-gray-600 title-font text-lg hover:bg-gray-300 transition shadow hidden" data-i18n="exercise.next"></button>
+      </div>
+      <div id="wp-feedback" class="feedback-box hidden w-full max-w-sm text-center rounded-2xl p-4">
+        <div id="wp-feedback-emoji" class="text-4xl mb-1"></div>
+        <div id="wp-feedback-text" class="title-font text-xl"></div>
+        <div id="wp-feedback-hint" class="text-sm mt-1 font-semibold"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 7: CONTRARRELOJ
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-timed" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="title-font text-white text-lg" data-i18n="timer.title"></div>
+    <div></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <!-- Selección -->
+    <div id="timed-setup" class="flex flex-col items-center gap-6 pt-6">
+      <p class="title-font text-2xl text-gray-700" data-i18n="timer.chooseOp"></p>
+      <select id="tm-op-select" class="op-select text-xl py-3 px-6">
+        <option value="all" data-i18n="timer.allOps">Todas</option>
+        <option value="suma">➕ Suma</option>
+        <option value="resta">➖ Resta</option>
+        <option value="multiplicacion">✖️ Multiplicación</option>
+        <option value="division">➗ División</option>
+      </select>
+      <button onclick="beginTimedGame()" class="py-4 px-10 rounded-2xl btn-primary text-white title-font text-2xl shadow-lg" data-i18n="timer.start"></button>
+    </div>
+    <!-- Juego -->
+    <div id="timed-game" class="hidden flex flex-col items-center gap-4 pt-4 relative">
+      <!-- Cuenta regresiva overlay -->
+      <div id="tm-countdown-overlay" class="countdown-overlay hidden">
+        <div id="tm-countdown-num" class="countdown-num title-font"></div>
+      </div>
+      <!-- Timer circular -->
+      <div class="timer-ring-wrapper">
+        <svg width="140" height="140" class="timer-svg">
+          <circle cx="70" cy="70" r="54" stroke="#e5e7eb" stroke-width="10" fill="none"/>
+          <circle id="tm-progress-ring" cx="70" cy="70" r="54" stroke="#22c55e" stroke-width="10" fill="none"
+            stroke-linecap="round" transform="rotate(-90 70 70)" />
+        </svg>
+        <div id="tm-timer" class="timer-text title-font">03:00</div>
+      </div>
+      <div class="flex gap-6 text-center">
+        <div><div class="title-font text-3xl text-green-600" id="tm-score">0</div><div class="text-xs text-gray-500 font-bold">aciertos</div></div>
+        <div><div class="title-font text-3xl text-yellow-500" id="tm-streak">0</div><div class="text-xs text-gray-500 font-bold">racha</div></div>
+      </div>
+      <div id="tm-problem" class="title-font text-5xl text-gray-800 text-center"></div>
+      <div id="tm-feedback" class="title-font text-2xl text-red-500 hidden"></div>
+      <input type="number" id="tm-input" class="answer-input" onkeydown="tmHandleKey(event)" min="0" />
+      <button onclick="checkTimedAnswer()" class="w-full max-w-sm py-4 rounded-2xl btn-primary text-white title-font text-xl shadow-lg">¡Responder! 🎯</button>
+    </div>
+    <!-- Resultados -->
+    <div id="timed-results" class="hidden pt-6">
+      <div class="bg-white rounded-3xl shadow-xl p-8 text-center">
+        <div class="text-5xl mb-3">🏁</div>
+        <h2 class="title-font text-3xl text-gray-800 mb-6" data-i18n="timer.results.title"></h2>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="timed-stat"><div class="title-font text-4xl text-green-500" id="tm-res-correct">0</div><div class="text-sm text-gray-500" data-i18n="timer.results.completed"></div></div>
+          <div class="timed-stat"><div class="title-font text-4xl text-red-400" id="tm-res-errors">0</div><div class="text-sm text-gray-500" data-i18n="timer.results.errors"></div></div>
+          <div class="timed-stat"><div class="title-font text-4xl text-blue-500" id="tm-res-accuracy">0%</div><div class="text-sm text-gray-500" data-i18n="timer.results.accuracy"></div></div>
+          <div class="timed-stat"><div class="title-font text-4xl text-yellow-500" id="tm-res-opspm">0</div><div class="text-sm text-gray-500" data-i18n="timer.results.opsPerMin"></div></div>
+        </div>
+        <div id="tm-res-record" class="record-badge mb-6"></div>
+        <div class="flex gap-3">
+          <button onclick="goToMenu()" class="flex-1 py-3 rounded-2xl border-4 border-gray-300 text-gray-700 title-font" data-i18n="common.backToMenu"></button>
+          <button onclick="restartTimedMode()" class="flex-1 py-3 rounded-2xl btn-primary text-white title-font shadow-lg" data-i18n="common.playAgain"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 8: CADENA MATEMÁTICA
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-chain" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#10b981,#059669)">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="text-center">
+      <div class="title-font text-white text-lg" data-i18n="chain.title"></div>
+      <div id="chain-length" class="text-white text-sm font-bold opacity-90">Cadena: 0</div>
+    </div>
+    <div></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <!-- Track visual de la cadena -->
+    <div id="chain-track" class="chain-track"></div>
+    <!-- Problema -->
+    <div class="problem-display bg-white rounded-3xl shadow-lg p-6 mb-4 text-center mt-4">
+      <div id="chain-problem" class="title-font text-5xl text-gray-800"></div>
+    </div>
+    <!-- Input -->
+    <div id="chain-input-area" class="flex flex-col items-center gap-4">
+      <input type="number" id="chain-input" class="answer-input" onkeydown="chainHandleKey(event)" min="0" />
+      <div class="flex gap-3 w-full max-w-sm">
+        <button onclick="checkChainAnswer()" class="flex-1 py-4 rounded-2xl btn-primary text-white title-font text-xl shadow-lg">¡Responder! 🎯</button>
+        <button id="chain-btn-next" onclick="nextChainLink()" class="py-4 px-5 rounded-2xl bg-gray-200 text-gray-600 title-font text-lg hover:bg-gray-300 transition shadow hidden" data-i18n="exercise.next"></button>
+      </div>
+      <div id="chain-feedback" class="feedback-box hidden w-full max-w-sm text-center rounded-2xl p-4">
+        <div id="chain-feedback-emoji" class="text-4xl mb-1"></div>
+        <div id="chain-feedback-text" class="title-font text-xl"></div>
+      </div>
+    </div>
+    <!-- Game over cadena -->
+    <div id="chain-game-over" class="hidden bg-white rounded-3xl shadow-xl p-8 text-center mt-4">
+      <div class="text-5xl mb-3">💥</div>
+      <h2 class="title-font text-2xl text-gray-800 mb-2" data-i18n="chain.broken"></h2>
+      <p id="chain-go-length" class="title-font text-3xl text-purple-600 mb-1"></p>
+      <p id="chain-go-best" class="text-gray-500 mb-6"></p>
+      <div class="flex gap-3">
+        <button onclick="goToMenu()" class="flex-1 py-3 rounded-2xl border-4 border-gray-300 text-gray-700 title-font" data-i18n="common.backToMenu"></button>
+        <button onclick="restartChainMode()" class="flex-1 py-3 rounded-2xl btn-primary text-white title-font shadow-lg" data-i18n="common.playAgain"></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 9: ENCUENTRA EL ERROR
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-find-error" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#ef4444,#dc2626)">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="text-center">
+      <div class="title-font text-white text-lg" data-i18n="findError.title"></div>
+      <div class="flex gap-3 mt-1">
+        <div class="score-badge">✅ <span id="fe-score-correct">0</span></div>
+        <div class="score-badge error">❌ <span id="fe-score-errors">0</span></div>
+      </div>
+    </div>
+    <div></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <p class="title-font text-xl text-gray-600 text-center mt-4 mb-4" data-i18n="findError.subtitle"></p>
+    <div class="bg-white rounded-3xl shadow-lg p-8 text-center mb-4">
+      <div id="fe-operation" class="title-font text-5xl text-gray-800"></div>
+    </div>
+    <div class="flex gap-4 justify-center mb-4">
+      <button id="fe-btn-correct" onclick="feAnswerCorrect()" class="fe-verdict-btn fe-correct" data-i18n="findError.isCorrect"></button>
+      <button id="fe-btn-wrong"   onclick="feAnswerWrong()"   class="fe-verdict-btn fe-wrong"   data-i18n="findError.isWrong"></button>
+    </div>
+    <div id="fe-correction-area" class="hidden flex flex-col items-center gap-3">
+      <p class="font-semibold text-gray-600" data-i18n="findError.writeCorrect"></p>
+      <input type="number" id="fe-correction-input" class="answer-input" onkeydown="feHandleKey(event)" min="0" />
+      <button onclick="checkFeCorrection()" class="py-3 px-8 rounded-2xl btn-primary text-white title-font text-lg shadow-lg" data-i18n="exercise.check"></button>
+    </div>
+    <div id="fe-feedback" class="feedback-box hidden w-full max-w-sm mx-auto text-center rounded-2xl p-4 mt-4">
+      <div id="fe-feedback-emoji" class="text-4xl mb-1"></div>
+      <div id="fe-feedback-text" class="title-font text-xl"></div>
+    </div>
+    <div class="flex justify-center mt-4">
+      <button id="fe-btn-next" onclick="nextFindError()" class="py-4 px-8 rounded-2xl bg-gray-200 text-gray-600 title-font text-lg hover:bg-gray-300 transition shadow hidden" data-i18n="exercise.next"></button>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 10: COMPLETA LA OPERACIÓN
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-complete-op" class="screen">
+  <header class="exercise-header px-6 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">
+    <button onclick="goToMenu()" class="flex items-center gap-2 text-white font-bold">
+      <i data-lucide="arrow-left" class="w-5 h-5"></i>
+    </button>
+    <div class="text-center">
+      <div class="title-font text-white text-lg" data-i18n="completeOp.title"></div>
+      <div class="flex gap-3 mt-1">
+        <div class="score-badge">✅ <span id="co-score-correct">0</span></div>
+        <div class="score-badge error">❌ <span id="co-score-errors">0</span></div>
+      </div>
+    </div>
+    <div></div>
+  </header>
+  <main class="p-4 max-w-2xl mx-auto">
+    <p class="title-font text-xl text-gray-600 text-center mt-4 mb-4" data-i18n="completeOp.subtitle"></p>
+    <div class="bg-white rounded-3xl shadow-lg p-8 mb-4">
+      <div id="co-problem-display" class="co-problem-display"></div>
+    </div>
+    <!-- Input numérico -->
+    <div id="co-number-input-area" class="flex flex-col items-center gap-3 mb-4">
+      <input type="number" id="co-number-input" class="answer-input" onkeydown="coHandleKey(event)" min="0" />
+    </div>
+    <!-- Input operador -->
+    <div id="co-op-input-area" class="hidden flex gap-4 justify-center mb-4">
+      <button class="co-op-btn" onclick="selectCoOp('suma',this)">+</button>
+      <button class="co-op-btn" onclick="selectCoOp('resta',this)">−</button>
+      <button class="co-op-btn" onclick="selectCoOp('multiplicacion',this)">×</button>
+      <button class="co-op-btn" onclick="selectCoOp('division',this)">÷</button>
+    </div>
+    <div class="flex flex-col items-center gap-4">
+      <div class="flex gap-3 w-full max-w-sm">
+        <button onclick="checkCompleteOp()" class="flex-1 py-4 rounded-2xl btn-primary text-white title-font text-xl shadow-lg" data-i18n="exercise.check"></button>
+        <button id="co-btn-next" onclick="nextCompleteOp()" class="py-4 px-5 rounded-2xl bg-gray-200 text-gray-600 title-font text-lg hover:bg-gray-300 transition shadow hidden" data-i18n="exercise.next"></button>
+      </div>
+      <div id="co-feedback" class="feedback-box hidden w-full max-w-sm text-center rounded-2xl p-4">
+        <div id="co-feedback-emoji" class="text-4xl mb-1"></div>
+        <div id="co-feedback-text" class="title-font text-xl"></div>
+        <div id="co-feedback-hint" class="text-sm mt-1 font-semibold"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANTALLA 11: PROGRESO
+══════════════════════════════════════════════════════════════ -->
+<div id="screen-progress" class="screen">
+  <div class="flex flex-col min-h-screen">
+    <header class="px-6 py-5 bg-white shadow-md flex items-center justify-between">
+      <button onclick="goToMenu()" class="flex items-center gap-2 text-purple-600 font-bold title-font text-lg">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        <span data-i18n="common.back"></span>
+      </button>
+      <h2 class="title-font text-2xl text-gray-800" data-i18n="progress.title"></h2>
+      <button onclick="resetProgress()" class="text-red-400 hover:text-red-600 transition">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </button>
+    </header>
+    <main class="p-6 max-w-2xl mx-auto w-full flex-1">
+      <div class="progress-hero bg-gradient-to-r from-purple-500 to-indigo-500 rounded-3xl p-6 mb-6 text-white text-center shadow-xl">
+        <div class="title-font text-4xl mb-1" id="prog-total-correct">0</div>
+        <div class="font-semibold opacity-90" data-i18n="progress.totalCorrect"></div>
+        <div class="title-font text-xl mt-2"><span id="prog-name">Campeón</span></div>
+      </div>
+      <!-- Mini gráfica -->
+      <div class="bg-white rounded-2xl shadow p-4 mb-6">
+        <p class="title-font text-gray-600 text-center mb-3 text-sm">Actividad últimos 7 días</p>
+        <div id="daily-chart" class="daily-chart"></div>
+      </div>
+      <!-- Cards por operación -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="progress-card border-l-8 border-green-400">
+          <div class="text-3xl mb-2">➕</div>
+          <div class="title-font text-xl text-gray-800" data-i18n="operations.suma.name"></div>
+          <div class="flex gap-4 mt-2">
+            <div class="text-green-600 font-bold">✅ <span id="prog-suma-c">0</span></div>
+            <div class="text-red-500 font-bold">❌ <span id="prog-suma-e">0</span></div>
+          </div>
+          <div class="accuracy-bar mt-2"><div class="accuracy-fill bg-green-400" id="prog-suma-bar" style="width:0%"></div></div>
+          <div class="text-xs text-gray-400 mt-1"><span id="prog-suma-pct">0</span>% <span data-i18n="progress.accuracy"></span></div>
+        </div>
+        <div class="progress-card border-l-8 border-orange-400">
+          <div class="text-3xl mb-2">➖</div>
+          <div class="title-font text-xl text-gray-800" data-i18n="operations.resta.name"></div>
+          <div class="flex gap-4 mt-2">
+            <div class="text-green-600 font-bold">✅ <span id="prog-resta-c">0</span></div>
+            <div class="text-red-500 font-bold">❌ <span id="prog-resta-e">0</span></div>
+          </div>
+          <div class="accuracy-bar mt-2"><div class="accuracy-fill bg-orange-400" id="prog-resta-bar" style="width:0%"></div></div>
+          <div class="text-xs text-gray-400 mt-1"><span id="prog-resta-pct">0</span>% <span data-i18n="progress.accuracy"></span></div>
+        </div>
+        <div class="progress-card border-l-8 border-blue-400">
+          <div class="text-3xl mb-2">✖️</div>
+          <div class="title-font text-xl text-gray-800" data-i18n="operations.multiplicacion.name"></div>
+          <div class="flex gap-4 mt-2">
+            <div class="text-green-600 font-bold">✅ <span id="prog-multi-c">0</span></div>
+            <div class="text-red-500 font-bold">❌ <span id="prog-multi-e">0</span></div>
+          </div>
+          <div class="accuracy-bar mt-2"><div class="accuracy-fill bg-blue-400" id="prog-multi-bar" style="width:0%"></div></div>
+          <div class="text-xs text-gray-400 mt-1"><span id="prog-multi-pct">0</span>% <span data-i18n="progress.accuracy"></span></div>
+        </div>
+        <div class="progress-card border-l-8 border-purple-400">
+          <div class="text-3xl mb-2">➗</div>
+          <div class="title-font text-xl text-gray-800" data-i18n="operations.division.name"></div>
+          <div class="flex gap-4 mt-2">
+            <div class="text-green-600 font-bold">✅ <span id="prog-divi-c">0</span></div>
+            <div class="text-red-500 font-bold">❌ <span id="prog-divi-e">0</span></div>
+          </div>
+          <div class="accuracy-bar mt-2"><div class="accuracy-fill bg-purple-400" id="prog-divi-bar" style="width:0%"></div></div>
+          <div class="text-xs text-gray-400 mt-1"><span id="prog-divi-pct">0</span>% <span data-i18n="progress.accuracy"></span></div>
+        </div>
+      </div>
+      <!-- Records especiales -->
+      <div class="grid grid-cols-3 gap-3 mt-4">
+        <div class="progress-card border-l-8 border-yellow-400 text-center">
+          <div class="text-2xl">🔥</div>
+          <div class="title-font text-sm text-gray-700 mt-1" data-i18n="progress.bestStreak"></div>
+          <div class="title-font text-3xl text-yellow-500" id="prog-best-streak">0</div>
+        </div>
+        <div class="progress-card border-l-8 border-green-500 text-center">
+          <div class="text-2xl">🔗</div>
+          <div class="title-font text-sm text-gray-700 mt-1" data-i18n="progress.bestChain"></div>
+          <div class="title-font text-3xl text-green-600" id="prog-best-chain">0</div>
+        </div>
+        <div class="progress-card border-l-8 border-amber-400 text-center">
+          <div class="text-2xl">⏱️</div>
+          <div class="title-font text-sm text-gray-700 mt-1" data-i18n="progress.bestTimer"></div>
+          <div class="title-font text-3xl text-amber-500" id="prog-best-timer">0</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ── TOAST ─────────────────────────────────────────────────── -->
+<div id="toast" class="toast hidden"><span id="toast-text"></span></div>
+
+<!-- ── MODAL SELECCIÓN DE DIFICULTAD ─────────────────────────── -->
+<div id="diff-modal" class="modal-overlay hidden">
+  <div class="modal-card diff-modal-card">
+    <div class="text-5xl mb-1" id="diff-modal-emoji">➕</div>
+    <h2 id="diff-modal-title" class="title-font text-2xl text-gray-800 mb-3"></h2>
+    <!-- Animación intro (solo para operaciones) -->
+    <div id="diff-modal-anim" class="intro-anim-area mb-3 hidden"></div>
+    <!-- Descripción (solo para operaciones) -->
+    <p id="diff-modal-text" class="text-sm text-gray-600 mb-4 font-semibold leading-relaxed hidden"></p>
+    <!-- Selector de dificultad -->
+    <p class="title-font text-xs text-gray-400 text-center mb-2" data-i18n="menu.chooseDiff"></p>
+    <div class="diff-modal-btns">
+      <button class="diff-btn diff-modal-opt active" data-diff="easy" onclick="diffModalSelect('easy',this)">
+        <span class="text-2xl">🌱</span>
+        <span class="title-font text-sm mt-1 block" data-i18n="menu.difficulty.easy"></span>
+        <span class="text-xs text-gray-400 block" data-i18n="menu.difficulty.easyRange"></span>
+      </button>
+      <button class="diff-btn diff-modal-opt" data-diff="medium" onclick="diffModalSelect('medium',this)">
+        <span class="text-2xl">🚀</span>
+        <span class="title-font text-sm mt-1 block" data-i18n="menu.difficulty.medium"></span>
+        <span class="text-xs text-gray-400 block" data-i18n="menu.difficulty.mediumRange"></span>
+      </button>
+      <button class="diff-btn diff-modal-opt" data-diff="hard" onclick="diffModalSelect('hard',this)">
+        <span class="text-2xl">🏆</span>
+        <span class="title-font text-sm mt-1 block" data-i18n="menu.difficulty.hard"></span>
+        <span class="text-xs text-gray-400 block" data-i18n="menu.difficulty.hardRange"></span>
+      </button>
+    </div>
+    <div class="flex gap-3 mt-4">
+      <button onclick="diffModalCancel()" class="flex-1 py-3 rounded-2xl border-4 border-gray-300 text-gray-600 title-font text-base hover:bg-gray-100 transition" data-i18n="common.back"></button>
+      <button onclick="diffModalStart()" class="flex-1 py-3 rounded-2xl btn-primary text-white title-font text-base shadow-lg" data-i18n="common.start"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL SUBE DE NIVEL ───────────────────────────────────── -->
+<div id="level-up-modal" class="modal-overlay hidden">
+  <div class="modal-card level-up-card">
+    <div class="text-6xl mb-3">🏆</div>
+    <h2 id="lu-title" class="title-font text-2xl text-gray-800 mb-1"></h2>
+    <p id="lu-suggestion" class="text-gray-500 font-semibold mb-6"></p>
+    <div class="flex gap-3">
+      <button onclick="levelUpDecline()" id="lu-stay-btn" class="flex-1 py-3 rounded-2xl border-4 border-gray-300 text-gray-600 title-font text-base hover:bg-gray-100 transition"></button>
+      <button onclick="levelUpAccept()" id="lu-next-btn" class="flex-1 py-3 rounded-2xl btn-primary text-white title-font text-base shadow-lg"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCRIPT (ES6 module) ───────────────────────────────────── -->
+<script src="js/bundle.js"></script>
+</body>
+</html>
