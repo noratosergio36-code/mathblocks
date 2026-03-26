@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MathBlocks</title>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MathBlocks" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <!-- Fonts & libs -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -11,12 +19,6 @@
 </head>
 <body class="bg-sky-100 min-h-screen overflow-x-hidden">
 
-<!-- ── CONTROLES GLOBALES FIJOS (idioma + voz) ─────────────────── -->
-<div class="global-controls">
-  <button class="lang-btn active" data-lang="es-MX" onclick="setLanguage('es-MX', this)">🇲🇽</button>
-  <button class="lang-btn" data-lang="en-US" onclick="setLanguage('en-US', this)">🇺🇸</button>
-  <button id="btn-voice" class="voice-btn" onclick="toggleVoice()" title="Activar/desactivar voz">🔊</button>
-</div>
 
 <!-- ══════════════════════════════════════════════════════════════
      PANTALLA 1: BIENVENIDA
@@ -59,10 +61,17 @@
         <p class="text-xs text-gray-500 font-semibold" data-i18n="menu.ready"></p>
       </div>
     </div>
-    <button onclick="showProgress()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-yellow-100 text-yellow-700 font-bold hover:bg-yellow-200 transition text-sm">
-      <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-      <span data-i18n="menu.progress"></span>
-    </button>
+    <div class="flex items-center gap-2">
+      <div class="menu-lang-controls">
+        <button class="lang-btn active" data-lang="es-MX" onclick="setLanguage('es-MX', this)">MX</button>
+        <button class="lang-btn" data-lang="en-US" onclick="setLanguage('en-US', this)">US</button>
+        <button id="btn-voice" class="voice-btn" onclick="toggleVoice()" title="Activar/desactivar voz">🔊</button>
+      </div>
+      <button onclick="showProgress()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-yellow-100 text-yellow-700 font-bold hover:bg-yellow-200 transition text-sm">
+        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+        <span data-i18n="menu.progress"></span>
+      </button>
+    </div>
   </header>
 
   <main class="menu-main">
@@ -341,13 +350,31 @@
     <!-- Selección -->
     <div id="timed-setup" class="flex flex-col items-center gap-6 pt-6">
       <p class="title-font text-2xl text-gray-700" data-i18n="timer.chooseOp"></p>
-      <select id="tm-op-select" class="op-select text-xl py-3 px-6">
+      <select id="tm-op-select" class="tm-op-select">
         <option value="all" data-i18n="timer.allOps">Todas</option>
         <option value="suma">➕ Suma</option>
         <option value="resta">➖ Resta</option>
         <option value="multiplicacion">✖️ Multiplicación</option>
         <option value="division">➗ División</option>
       </select>
+      <!-- Selector de tiempo -->
+      <div class="flex flex-col items-center gap-2 w-full max-w-xs">
+        <p class="title-font text-sm text-gray-400" data-i18n="timer.chooseTime"></p>
+        <div class="flex gap-3 justify-center">
+          <button class="tm-time-btn" data-secs="30" onclick="setTimedDuration(30,this)">
+            <span class="title-font text-lg">30s</span>
+            <span class="text-xs text-gray-400 block" data-i18n="timer.timeFast"></span>
+          </button>
+          <button class="tm-time-btn active" data-secs="60" onclick="setTimedDuration(60,this)">
+            <span class="title-font text-lg">1 min</span>
+            <span class="text-xs text-gray-400 block" data-i18n="timer.timeMed"></span>
+          </button>
+          <button class="tm-time-btn" data-secs="120" onclick="setTimedDuration(120,this)">
+            <span class="title-font text-lg">2 min</span>
+            <span class="text-xs text-gray-400 block" data-i18n="timer.timeLong"></span>
+          </button>
+        </div>
+      </div>
       <button onclick="beginTimedGame()" class="py-4 px-10 rounded-2xl btn-primary text-white title-font text-2xl shadow-lg" data-i18n="timer.start"></button>
     </div>
     <!-- Juego -->
@@ -363,7 +390,7 @@
           <circle id="tm-progress-ring" cx="70" cy="70" r="54" stroke="#22c55e" stroke-width="10" fill="none"
             stroke-linecap="round" transform="rotate(-90 70 70)" />
         </svg>
-        <div id="tm-timer" class="timer-text title-font">03:00</div>
+        <div id="tm-timer" class="timer-text title-font">01:00</div>
       </div>
       <div class="flex gap-6 text-center">
         <div><div class="title-font text-3xl text-green-600" id="tm-score">0</div><div class="text-xs text-gray-500 font-bold">aciertos</div></div>
@@ -674,5 +701,13 @@
 
 <!-- ── SCRIPT (ES6 module) ───────────────────────────────────── -->
 <script src="js/bundle.js"></script>
+<!-- ── SERVICE WORKER (PWA) ─────────────────────────────────── -->
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>

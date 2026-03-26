@@ -29,7 +29,8 @@ const translations = {
       firstNum:"Primer número", operator:"Operación", secondNum:"Segundo número", result:"Resultado",
       wrongOp:"Cuando te {action}, eso es una {op}", commutative:"¡Los números están invertidos, pero el resultado es correcto! 👍",
       hintOp:"Revisa qué operación usar", hintNum:"Revisa los números del problema" },
-    timer: { title:"⏱️ Contrarreloj", subtitle:"3 minutos", chooseOp:"¿Qué quieres practicar?", allOps:"Todas", start:"¡Empezar!",
+    timer: { title:"⏱️ Contrarreloj", subtitle:"1 minuto", chooseOp:"¿Qué quieres practicar?", allOps:"Todas", start:"¡Empezar!",
+      chooseTime:"¿Cuánto tiempo?", timeFast:"Rápido", timeMed:"Normal", timeLong:"Largo",
       countdown:["3","2","1","¡YA!"],
       results:{ title:"¡Tiempo!", completed:"Operaciones correctas", errors:"Errores", accuracy:"Precisión", streak:"Mejor racha", opsPerMin:"Por minuto", record:"¡Nuevo récord! 🏆", prevRecord:"Tu récord:" } },
     chain: { title:"🔗 Cadena Matemática", subtitle:"¡Cada respuesta es el inicio del siguiente!", start:"¡Empezar!", length:"Cadena: {n}",
@@ -83,7 +84,8 @@ const translations = {
       firstNum:"First number", operator:"Operation", secondNum:"Second number", result:"Result",
       wrongOp:"When you {action}, that's {op}", commutative:"Numbers are swapped but the result is correct! 👍",
       hintOp:"Check which operation to use", hintNum:"Check the numbers in the problem" },
-    timer: { title:"⏱️ Time Attack", subtitle:"3 minutes", chooseOp:"What do you want to practice?", allOps:"All", start:"Start!",
+    timer: { title:"⏱️ Time Attack", subtitle:"1 minute", chooseOp:"What do you want to practice?", allOps:"All", start:"Start!",
+      chooseTime:"How long?", timeFast:"Quick", timeMed:"Normal", timeLong:"Long",
       countdown:["3","2","1","GO!"],
       results:{ title:"Time's up!", completed:"Correct operations", errors:"Errors", accuracy:"Accuracy", streak:"Best streak", opsPerMin:"Per minute", record:"New record! 🏆", prevRecord:"Your record:" } },
     chain: { title:"🔗 Math Chain", subtitle:"Each answer starts the next!", start:"Start!", length:"Chain: {n}",
@@ -788,7 +790,7 @@ function handleCorrect(input) {
   recordResult(window.App.currentOp,true);
   input.className="answer-input correct";
   const msg=tRandom("feedback.correct",{name:window.App.playerName||"campeón"});
-  showExFeedback(true,"🎉",msg,""); updateSessionScore(); launchConfetti(); Voice.speak(t("voice.correct"));
+  showExFeedback(true,"🎉",msg,""); updateSessionScore(); launchConfetti();
 }
 
 function handleWrong(input, userAns) {
@@ -819,6 +821,8 @@ function showExFeedback(ok, emoji, text, hint) {
   document.getElementById("feedback-emoji").textContent=emoji;
   document.getElementById("feedback-text").textContent=text;
   document.getElementById("feedback-hint").innerHTML=hint;
+  const hintText=hint?hint.replace(/<[^>]*>/g,"").replace(/[✓✗]/g,"").trim():"";
+  Voice.speak([text, hintText].filter(Boolean).join(". "));
 }
 
 function updateSessionScore() {
@@ -898,6 +902,7 @@ function showChFeedback(ok,emoji,text){
   document.getElementById("ch-feedback-emoji").textContent=emoji;
   document.getElementById("ch-feedback-text").textContent=text;
   box.className=`feedback-box ${ok?"correct-fb":"wrong-fb"} w-full max-w-sm text-center rounded-2xl p-4`;
+  Voice.speak(text);
 }
 
 function updateLivesDisplay(){
@@ -1026,11 +1031,19 @@ function showWpFeedback(ok,emoji,text,hint){
   document.getElementById("wp-feedback-emoji").textContent=emoji;
   document.getElementById("wp-feedback-text").textContent=text;
   document.getElementById("wp-feedback-hint").innerHTML=hint;
+  const hintText=hint?hint.replace(/<[^>]*>/g,"").trim():"";
+  Voice.speak([text, hintText].filter(Boolean).join(". "));
 }
 
 /* ── timed-mode ──────────────────────────────────────────────── */
-const DURATION=180;
+let DURATION=60; // default 1 minute (changeable via setTimedDuration)
 let tmState={op:null,timeLeft:DURATION,timerInterval:null,correct:0,errors:0,streak:0,bestStreak:0,startTs:0};
+
+function setTimedDuration(secs,btn){
+  DURATION=secs;
+  document.querySelectorAll(".tm-time-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
 
 function startTimedMode(){
   window.App.sessionCorrect=0;
@@ -1092,7 +1105,7 @@ function checkTimedAnswer(){
 function endTimedGame(){
   clearInterval(tmState.timerInterval);
   const total=tmState.correct+tmState.errors; const accuracy=total>0?Math.round((tmState.correct/total)*100):0;
-  const opsPerMin=Math.round(tmState.correct/3*10)/10;
+  const opsPerMin=Math.round(tmState.correct/(DURATION/60)*10)/10;
   const prev=loadProgress().timedChallenge||{bestScore:0};
   const isRecord=tmState.correct>prev.bestScore;
   recordTimedResult({score:tmState.correct,accuracy});
@@ -1190,6 +1203,7 @@ function showChainFeedback(ok,emoji,text){
   box.className=`feedback-box ${ok?"correct-fb":"wrong-fb"} w-full max-w-sm text-center rounded-2xl p-4`;
   document.getElementById("chain-feedback-emoji").textContent=emoji;
   document.getElementById("chain-feedback-text").textContent=text;
+  Voice.speak(text);
 }
 
 function restartChainMode(){ startChainMode(); }
@@ -1248,6 +1262,7 @@ function showFeFeedback(ok,emoji,text){
   box.className=ok===null?"feedback-box w-full max-w-sm text-center rounded-2xl p-4":`feedback-box ${ok?"correct-fb":"wrong-fb"} w-full max-w-sm text-center rounded-2xl p-4`;
   document.getElementById("fe-feedback-emoji").textContent=emoji;
   document.getElementById("fe-feedback-text").textContent=text;
+  if(ok!==null) Voice.speak(text);
 }
 
 function updateFeScore(){
@@ -1326,6 +1341,8 @@ function showCoFeedback(ok,emoji,text,hint){
   document.getElementById("co-feedback-emoji").textContent=emoji;
   document.getElementById("co-feedback-text").textContent=text;
   document.getElementById("co-feedback-hint").innerHTML=hint;
+  const hintText=hint?hint.replace(/<[^>]*>/g,"").trim():"";
+  Voice.speak([text, hintText].filter(Boolean).join(". "));
 }
 
 function speakCompleteOp(q){
@@ -1353,6 +1370,17 @@ window.showScreen = function(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   const target=document.getElementById(id);
   if(target){target.classList.add("active");if(typeof lucide!=="undefined") lucide.createIcons();}
+  requestAnimationFrame(function(){
+    // For menu/welcome/progress/intro screens go to top; for exercise screens scroll to <main>
+    const noScrollIds = ["screen-menu","screen-welcome","screen-progress","screen-intro"];
+    if(noScrollIds.includes(id)){
+      window.scrollTo(0,0);
+    } else {
+      const main = target?.querySelector("main");
+      if(main) main.scrollIntoView({behavior:"smooth", block:"start"});
+      else window.scrollTo(0,0);
+    }
+  });
 };
 
 window.goToMenu = function(){ updateMenuStats(); window.showScreen("screen-menu"); };
@@ -1415,6 +1443,7 @@ window.wpHandleKey        = e=>{ if(e.key==="Enter") checkWordProblem(); };
 
 window.startTimedMode     = startTimedMode;
 window.beginTimedGame     = beginTimedGame;
+window.setTimedDuration   = setTimedDuration;
 window.checkTimedAnswer   = checkTimedAnswer;
 window.restartTimedMode   = restartTimedMode;
 window.tmHandleKey        = e=>{ if(e.key==="Enter") checkTimedAnswer(); };
@@ -1464,6 +1493,7 @@ window.drawHangman   = drawHangman;
       b.classList.toggle("active", b.dataset.diff === window.App.difficulty)
     );
     modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden"; // prevent body scroll while modal is open
   };
 
   window.diffModalSelect = function(diff, _btn) {
@@ -1476,12 +1506,14 @@ window.drawHangman   = drawHangman;
   window.diffModalCancel = function() {
     _pendingCallback = null;
     document.getElementById("diff-modal").classList.add("hidden");
+    document.body.style.overflow = "";
   };
 
   window.diffModalStart = function() {
     const cb = _pendingCallback;
     _pendingCallback = null;
     document.getElementById("diff-modal").classList.add("hidden");
+    document.body.style.overflow = "";
     if (cb) cb();
   };
 
@@ -1520,6 +1552,7 @@ window.drawHangman   = drawHangman;
       b.classList.toggle("active", b.dataset.diff === window.App.difficulty)
     );
     modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden"; // prevent body scroll while modal is open
     _pendingCallback = () => startExercise();
   };
   window.startChallenge = function() {

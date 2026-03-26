@@ -303,6 +303,9 @@ body {
 .exercise-header {
   background: linear-gradient(135deg, #22c55e, #16a34a);
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 /* Header colores por operación */
@@ -527,6 +530,8 @@ body {
 /* ---- MODAL SUBE DE NIVEL ---- */
 .diff-modal-card {
   max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 .diff-modal-btns {
   display: flex;
@@ -563,6 +568,7 @@ body {
   justify-content: center;
   z-index: 100;
   animation: fadeIn 0.3s ease;
+  overflow-y: auto;
 }
 .modal-card {
   background: white;
@@ -805,21 +811,10 @@ body {
 }
 
 /* ---- CONTROLES GLOBALES (idioma + voz) ---- */
-.global-controls {
-  position: fixed;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
+.menu-lang-controls {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
-  background: rgba(255,255,255,0.92);
-  backdrop-filter: blur(10px);
-  padding: 6px 10px;
-  border-radius: 20px;
-  border: 2px solid #e5e7eb;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
 }
 
 .lang-btn {
@@ -967,8 +962,8 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
   padding: 8px 4px;
 }
 
@@ -976,15 +971,17 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .full-op-label {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: #6b7280;
   text-align: center;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .full-op-eq {
@@ -997,15 +994,17 @@ body {
 
 /* Input pequeño para modo operación completa */
 .answer-input.small {
-  width: 90px;
-  padding: 14px 8px;
-  font-size: 1.8rem;
-  max-width: 90px;
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+  padding: 12px 6px;
+  font-size: 1.6rem;
 }
 
 .op-select {
-  width: 72px;
-  padding: 14px 6px;
+  width: 66px;
+  min-width: 66px;
+  padding: 12px 4px;
   border-radius: 14px;
   border: 3px solid #e5e7eb;
   background: white;
@@ -1018,6 +1017,50 @@ body {
   transition: border-color 0.2s;
 }
 .op-select:focus { border-color: #7c3aed; }
+
+/* Selector de operación (Contrarreloj) — versión grande */
+.tm-op-select {
+  width: 100%;
+  max-width: 280px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 3px solid #e5e7eb;
+  background: white;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  text-align: center;
+  color: #1f2937;
+  outline: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #d1d5db;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: auto;
+}
+.tm-op-select:focus { border-color: #f59e0b; box-shadow: 0 3px 0 #d97706; }
+
+/* Botones de tiempo (Contrarreloj) */
+.tm-time-btn {
+  flex: 1;
+  min-width: 70px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 3px solid #e5e7eb;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.18s var(--spring);
+  box-shadow: 0 3px 0 #d1d5db;
+  color: #374151;
+}
+.tm-time-btn:hover { transform: translateY(-3px); border-color: #f59e0b; }
+.tm-time-btn.active {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: #f59e0b;
+  box-shadow: 0 3px 0 #d97706;
+  color: #92400e;
+}
 
 /* ---- MODO CONTRARRELOJ ---- */
 .timer-ring-wrapper {
